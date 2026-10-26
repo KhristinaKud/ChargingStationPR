@@ -15,7 +15,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    // Викликаємо єдиний екран просунутого рівня
                     EvChargingApp4()
                 }
             }
