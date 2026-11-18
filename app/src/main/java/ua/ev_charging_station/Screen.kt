@@ -2,7 +2,6 @@ package ua.ev_charging_station
 
 import android.net.Uri
 
-
 sealed class Screen(val route: String) {
 
     // Головне меню — стартовий екран
@@ -10,6 +9,9 @@ sealed class Screen(val route: String) {
 
     // Екран інформації про користувача (форма з ім'ям та email)
     object UserInfo : Screen("user_info")
+
+    // Екран реєстрації користувача 
+    object Registration : Screen("registration")
 
     // Екран розрахунку зарядки, приймає ім'я користувача
     object Charging : Screen("charging") {

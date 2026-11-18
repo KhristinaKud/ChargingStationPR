@@ -1,5 +1,4 @@
 package ua.ev_charging_station.data
-//enum з портами станції
 enum class ChargingPort(
     val title: String,
     val power: Double,

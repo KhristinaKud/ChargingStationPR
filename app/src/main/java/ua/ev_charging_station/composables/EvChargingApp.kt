@@ -3,6 +3,7 @@ package ua.ev_charging_station.composables
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
@@ -12,19 +13,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ua.ev_charging_station.Screen
+import ua.ev_charging_station.data.RegistrationValidator
 import ua.ev_charging_station.screens.ChargingDetailsScreen
 import ua.ev_charging_station.screens.ChargingScreen
 import ua.ev_charging_station.screens.MainMenuScreen
+import ua.ev_charging_station.screens.RegistrationScreen
 import ua.ev_charging_station.screens.UserInfoScreen
-
 // навігація
 @Composable
-fun EvChargingApp5(
+fun EvChargingApp(
     navController: NavHostController = rememberNavController()
 ) {
-    // Стан користувача;  зберігає його при повороті екрана
+    // Стан користувача; rememberSaveable зберігає його при повороті екрана
     var userName by rememberSaveable { mutableStateOf("") }
     var userEmail by rememberSaveable { mutableStateOf("") }
+
+    // один валідатор на весь застосунок — зберігає зареєстровані email
+    val validator = remember { RegistrationValidator() }
 
     NavHost(navController = navController, startDestination = Screen.MainMenu.route) {
 
@@ -40,6 +45,18 @@ fun EvChargingApp5(
                 initialName = userName,
                 initialEmail = userEmail,
                 onSave = { name, email ->
+                    userName = name
+                    userEmail = email
+                }
+            )
+        }
+
+        // форма реєстрації — після успіху ім'я та email потрапляють у стан користувача
+        composable(Screen.Registration.route) {
+            RegistrationScreen(
+                navController = navController,
+                validator = validator,
+                onRegistered = { name, email ->
                     userName = name
                     userEmail = email
                 }

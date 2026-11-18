@@ -101,7 +101,6 @@ fun ChargingScreen(navController: NavHostController, userName: String) {
     }
 }
 
-
 @Composable
 private fun PortSelector(
     selectedPort: ChargingPort,
