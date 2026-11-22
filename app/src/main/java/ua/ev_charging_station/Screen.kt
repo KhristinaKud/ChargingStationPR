@@ -13,6 +13,9 @@ sealed class Screen(val route: String) {
     // Екран реєстрації користувача 
     object Registration : Screen("registration")
 
+    // Екран історії зарядок
+    object History : Screen("history")
+
     // Екран розрахунку зарядки, приймає ім'я користувача
     object Charging : Screen("charging") {
         fun createRoute(userName: String) = "$route/${Uri.encode(userName)}"
