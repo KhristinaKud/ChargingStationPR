@@ -52,12 +52,17 @@ dependencies {
 
     // ViewModel у Compose (функція viewModel())
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-
     // Room — локальна база даних
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-
+    // Retrofit + Gson для REST-запитів, OkHttp для інтерцепторів
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+    // DataStore для збереження токена
+    implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

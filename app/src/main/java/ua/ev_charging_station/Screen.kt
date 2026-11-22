@@ -16,6 +16,15 @@ sealed class Screen(val route: String) {
     // Екран історії зарядок
     object History : Screen("history")
 
+    //мережа зарядних станцій
+    object Stations : Screen("stations")
+
+    //вхід через API
+    object Login : Screen("login")
+
+    //журнал помилок (лише ADMIN)
+    object ErrorLog : Screen("error_log")
+
     // Екран розрахунку зарядки, приймає ім'я користувача
     object Charging : Screen("charging") {
         fun createRoute(userName: String) = "$route/${Uri.encode(userName)}"

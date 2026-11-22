@@ -13,16 +13,28 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ua.ev_charging_station.Screen
+import ua.ev_charging_station.api.AuthApi
+import ua.ev_charging_station.api.RetrofitClient
+import ua.ev_charging_station.api.StationApiService
+import ua.ev_charging_station.dataSources.AuthDataStore
+import ua.ev_charging_station.dataSources.LocalStationDataSource
+import ua.ev_charging_station.dataSources.RemoteStationDataSource
 import ua.ev_charging_station.dbs.ChargingDatabase
 import ua.ev_charging_station.repositories.ChargingRepository
+import ua.ev_charging_station.repositories.StationRepository
 import ua.ev_charging_station.screens.ChargingDetailsScreen
 import ua.ev_charging_station.screens.ChargingScreen
+import ua.ev_charging_station.screens.ErrorLogScreen
 import ua.ev_charging_station.screens.HistoryScreen
+import ua.ev_charging_station.screens.LoginScreen
 import ua.ev_charging_station.screens.MainMenuScreen
 import ua.ev_charging_station.screens.RegistrationScreen
+import ua.ev_charging_station.screens.StationsScreen
 import ua.ev_charging_station.screens.UserInfoScreen
+import ua.ev_charging_station.viewModels.AuthViewModel
 import ua.ev_charging_station.viewModels.ChargingViewModel
 import ua.ev_charging_station.viewModels.HistoryViewModel
+import ua.ev_charging_station.viewModels.StationViewModel
 import ua.ev_charging_station.viewModels.UserViewModel
 // навігація
 @Composable
@@ -40,6 +52,23 @@ fun EvChargingApp(
     }
     val historyViewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory(repository))
 
+    //Retrofit (з токеном і заглушкою сервера)
+    val appContext = context.applicationContext
+    val authDataStore = remember { AuthDataStore(appContext) }
+    val retrofit = remember { RetrofitClient.getRetrofit(appContext, authDataStore) }
+    val stationRepository = remember {
+        StationRepository(
+            LocalStationDataSource(ChargingDatabase.getDatabase(appContext).stationDao()),
+            RemoteStationDataSource(retrofit.create(StationApiService::class.java)),
+            appContext
+        )
+    }
+    val stationViewModel: StationViewModel =
+        viewModel(factory = StationViewModel.Factory(stationRepository, appContext))
+    val authViewModel: AuthViewModel =
+        viewModel(factory = AuthViewModel.Factory(authDataStore, retrofit.create(AuthApi::class.java), appContext))
+    val role by authViewModel.role.collectAsState()
+
     //  меню оновлюється автоматично
     val userName by userViewModel.userName.collectAsState()
     val userEmail by userViewModel.userEmail.collectAsState()
@@ -49,7 +78,7 @@ fun EvChargingApp(
 
         // Головне меню — показує стан користувача і кнопки переходу
         composable(Screen.MainMenu.route) {
-            MainMenuScreen(navController, userName, userEmail, isGuest)
+            MainMenuScreen(navController, userName, userEmail, isGuest, role)
         }
 
         // Інформація про користувача — збереження даних передається назад через onSave
@@ -104,6 +133,21 @@ fun EvChargingApp(
         // Історія зарядок з бази даних
         composable(Screen.History.route) {
             HistoryScreen(navController, historyViewModel)
+        }
+
+        //мережа станцій
+        composable(Screen.Stations.route) {
+            StationsScreen(navController, stationViewModel, role)
+        }
+
+        //вхід через API
+        composable(Screen.Login.route) {
+            LoginScreen(navController, authViewModel)
+        }
+
+        //журнал помилок
+        composable(Screen.ErrorLog.route) {
+            ErrorLogScreen(navController, stationViewModel)
         }
     }
 }

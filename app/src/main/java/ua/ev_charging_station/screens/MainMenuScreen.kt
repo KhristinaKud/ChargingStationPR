@@ -27,7 +27,8 @@ fun MainMenuScreen(
     navController: NavHostController,
     userName: String,
     userEmail: String,
-    isGuest: Boolean = userName.isBlank()
+    isGuest: Boolean = userName.isBlank(),
+    role: String? = null //роль з токена
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // Визначаємо, чи екран широкий
@@ -44,7 +45,7 @@ fun MainMenuScreen(
             ScreenTitle("Зарядна станція EV\nГоловне меню")
 
             // Картка зі станом користувача
-            UserStatusCard(userName, userEmail, isGuest)
+            UserStatusCard(userName, userEmail, isGuest, role)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -55,6 +56,10 @@ fun MainMenuScreen(
             val openCharging = {
                 navController.navigate(Screen.Charging.createRoute(userName.ifBlank { "Гість" }))
             }
+            val openStations = { navController.navigate(Screen.Stations.route) }
+            val openLogin = { navController.navigate(Screen.Login.route) }
+            val openErrorLog = { navController.navigate(Screen.ErrorLog.route) }
+            val isAdmin = role == "ADMIN"
 
             if (isLargeScreen) {
                 // Широкий екран
@@ -72,23 +77,36 @@ fun MainMenuScreen(
                     MenuButton("Розрахунок зарядки", Modifier.weight(1f), openCharging)
                     MenuButton("Історія зарядок", Modifier.weight(1f), openHistory)
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MenuButton("Мережа станцій", Modifier.weight(1f), openStations)
+                    MenuButton("Вхід (API)", Modifier.weight(1f), openLogin)
+                }
+                // журнал помилок бачить лише ADMIN
+                if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             } else {
                 // Вузький екран
                 MenuButton("Інформація про користувача", onClick = openUserInfo)
                 MenuButton("Реєстрація", onClick = openRegistration)
                 MenuButton("Розрахунок зарядки", onClick = openCharging)
                 MenuButton("Історія зарядок", onClick = openHistory)
+                MenuButton("Мережа станцій", onClick = openStations)
+                MenuButton("Вхід (API)", onClick = openLogin)
+                if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             }
         }
     }
 }
 
 @Composable
-private fun UserStatusCard(userName: String, userEmail: String, isGuest: Boolean) {
+private fun UserStatusCard(userName: String, userEmail: String, isGuest: Boolean, role: String?) {
     val isUserSet = !isGuest
 
     InfoCard(title = if (isUserSet) "Вітаємо, $userName!" else "Ви увійшли як гість") {
         InfoRow("Статус:", if (isUserSet) "Користувач" else "Гість")
         InfoRow("Email:", userEmail.ifBlank { "—" })
+        InfoRow("Роль (API):", role ?: "не авторизовано")
     }
 }
