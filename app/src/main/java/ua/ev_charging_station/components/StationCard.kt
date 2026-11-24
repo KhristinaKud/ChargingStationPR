@@ -1,5 +1,6 @@
 package ua.ev_charging_station.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,10 @@ fun StationCard(
     isAdmin: Boolean,
     onStats: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onClick: () -> Unit = {} //  перехід до деталей станції
 ) {
-    InfoCard(title = station.name) {
+    InfoCard(title = station.name, modifier = Modifier.clickable { onClick() }) {
         InfoRow("Адреса:", station.address)
         InfoRow("Потужність:", "${station.maxPowerKw} кВт")
         InfoRow("Тариф:", "${station.pricePerKwh} грн/кВт·год", CostColor)

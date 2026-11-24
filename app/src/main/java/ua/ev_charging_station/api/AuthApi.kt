@@ -12,11 +12,9 @@ import ua.ev_charging_station.data.ProtectedMessage
 interface AuthApi {
     @POST("login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
-
     // Доступний будь-якому користувачу з дійсним токеном
     @GET("protected")
     suspend fun getProtectedData(): ProtectedMessage
-
     // Доступний лише ролі ADMIN — список станцій
     @GET("admin-only")
     suspend fun getAdminOnly(): List<ChargingStation>

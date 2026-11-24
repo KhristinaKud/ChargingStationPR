@@ -16,7 +16,6 @@ object ErrorHandler {
 
     private const val TAG = "EvErrorHandler"
     private const val LOG_FILE = "error_log.txt"
-
     // перевірка підключення до Інтернету перед запитом
     fun isInternetAvailable(context: Context): Boolean {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -24,7 +23,6 @@ object ErrorHandler {
         val capabilities = manager.getNetworkCapabilities(network) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
-
     // різні повідомлення для різних HTTP-кодів
     fun describe(e: Throwable): String = when (e) {
         is HttpException -> when (e.code()) {
@@ -39,18 +37,15 @@ object ErrorHandler {
         is IOException -> "Немає з'єднання з сервером"
         else -> "Помилка: ${e.localizedMessage ?: "невідома"}"
     }
-
     // Тимчасові помилки, які має сенс повторити
     fun isTemporary(e: Throwable): Boolean =
         e is IOException || (e is HttpException && e.code() in listOf(500, 502, 503, 504))
-
     // повідомлення для UI + запис у журнал
     fun handleException(context: Context, e: Throwable): String {
         val message = describe(e)
         logError(context, message)
         return message
     }
-
     // запис помилки у файл error_log.txt
     fun logError(context: Context, message: String) {
         Log.e(TAG, message)
@@ -61,13 +56,11 @@ object ErrorHandler {
             Log.e(TAG, "Не вдалося записати журнал: ${e.localizedMessage}")
         }
     }
-
     // Читання журналу
     fun readLog(context: Context): List<String> {
         val file = File(context.filesDir, LOG_FILE)
         return if (file.exists()) file.readLines().filter { it.isNotBlank() }.reversed() else emptyList()
     }
-
     fun clearLog(context: Context) {
         File(context.filesDir, LOG_FILE).delete()
     }

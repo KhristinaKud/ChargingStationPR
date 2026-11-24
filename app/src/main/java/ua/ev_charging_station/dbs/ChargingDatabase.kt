@@ -13,7 +13,7 @@ import ua.ev_charging_station.data.UserEntity
 // База даних Room застосунку
 @Database(
     entities = [UserEntity::class, ChargingSession::class, ChargingStation::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

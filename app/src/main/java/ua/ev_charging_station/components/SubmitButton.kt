@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.sp
 import ua.ev_charging_station.ui.theme.PurpleAccent
 import ua.ev_charging_station.ui.theme.TextLight
 
-// Кнопка підтвердження форми.
 @Composable
 fun SubmitButton(
     text: String,

@@ -67,7 +67,6 @@ fun StationsScreen(
     val isFromCache by viewModel.isFromCache.collectAsState()
     val error by viewModel.error.collectAsState()
     val message by viewModel.message.collectAsState()
-
     val isAdmin = role == "ADMIN" //UI залежить від ролі
 
     //помилки та повідомлення показуються у Snackbar
@@ -107,6 +106,8 @@ fun StationsScreen(
         price = station.pricePerKwh.toString()
         formError = null
     }
+    // Перехід до екрана деталей станції з передачею її id
+    val openDetails = { id: Int -> navController.navigate(Screen.StationDetails.createRoute(id)) }
 
     val controls: @Composable () -> Unit = {
         ScreenTitle("Мережа зарядних станцій")
@@ -198,7 +199,7 @@ fun StationsScreen(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        stationItems(stations, stats, isAdmin, viewModel, startEdit)
+                        stationItems(stations, stats, isAdmin, viewModel, startEdit, openDetails)
                     }
                 }
             } else {
@@ -208,7 +209,7 @@ fun StationsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { controls() } }
-                    stationItems(stations, stats, isAdmin, viewModel, startEdit)
+                    stationItems(stations, stats, isAdmin, viewModel, startEdit, openDetails)
                 }
             }
         }
@@ -226,7 +227,8 @@ private fun LazyListScope.stationItems(
     stats: Map<Int, StationStats>,
     isAdmin: Boolean,
     viewModel: StationViewModel,
-    onEdit: (ChargingStation) -> Unit
+    onEdit: (ChargingStation) -> Unit,
+    onOpen: (Int) -> Unit
 ) {
     if (stations.isEmpty()) {
         item {
@@ -246,7 +248,8 @@ private fun LazyListScope.stationItems(
                 isAdmin = isAdmin,
                 onStats = { viewModel.loadStats(station.id) },
                 onEdit = { onEdit(station) },
-                onDelete = { viewModel.deleteStation(station.id) }
+                onDelete = { viewModel.deleteStation(station.id) },
+                onClick = { onOpen(station.id) }
             )
         }
     }

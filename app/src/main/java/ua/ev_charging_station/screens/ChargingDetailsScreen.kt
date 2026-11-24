@@ -60,7 +60,6 @@ fun ChargingDetailsScreen(
         port.power.toString()
     )
 
-
     val energy = calculator.neededEnergy(capacity, currentCharge)
     // Повідомлення про збереження та захист від повторного збереження
     val message by historyViewModel.message.collectAsState()

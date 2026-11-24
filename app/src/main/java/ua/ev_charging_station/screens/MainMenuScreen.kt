@@ -58,6 +58,10 @@ fun MainMenuScreen(
             }
             val openStations = { navController.navigate(Screen.Stations.route) }
             val openLogin = { navController.navigate(Screen.Login.route) }
+            val openMonitoring = { navController.navigate(Screen.Monitoring.route) }
+            val openStationsMap = { navController.navigate(Screen.StationsMap.route) }
+            val openStationSearch = { navController.navigate(Screen.StationSearch.route) }
+            val openGoogleMap = { navController.navigate(Screen.GoogleMap.route) }
             val openErrorLog = { navController.navigate(Screen.ErrorLog.route) }
             val isAdmin = role == "ADMIN"
 
@@ -84,6 +88,20 @@ fun MainMenuScreen(
                     MenuButton("Мережа станцій", Modifier.weight(1f), openStations)
                     MenuButton("Вхід (API)", Modifier.weight(1f), openLogin)
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MenuButton("Моніторинг станції", Modifier.weight(1f), openMonitoring)
+                    MenuButton("Станції на мапі", Modifier.weight(1f), openStationsMap)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MenuButton("Пошук станцій", Modifier.weight(1f), openStationSearch)
+                    MenuButton("Мапа станцій (GPS)", Modifier.weight(1f), openGoogleMap)
+                }
                 // журнал помилок бачить лише ADMIN
                 if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             } else {
@@ -94,6 +112,10 @@ fun MainMenuScreen(
                 MenuButton("Історія зарядок", onClick = openHistory)
                 MenuButton("Мережа станцій", onClick = openStations)
                 MenuButton("Вхід (API)", onClick = openLogin)
+                MenuButton("Моніторинг станції", onClick = openMonitoring)
+                MenuButton("Станції на мапі", onClick = openStationsMap)
+                MenuButton("Пошук станцій", onClick = openStationSearch)
+                MenuButton("Мапа станцій (GPS)", onClick = openGoogleMap)
                 if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             }
         }

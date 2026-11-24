@@ -25,6 +25,23 @@ sealed class Screen(val route: String) {
     //журнал помилок (лише ADMIN)
     object ErrorLog : Screen("error_log")
 
+    // Моніторинг станції в реальному часі
+    object Monitoring : Screen("monitoring")
+
+    // Список станцій разом із мапою
+    object StationsMap : Screen("stations_map")
+
+    // Пошук, фільтрація та сортування станцій
+    object StationSearch : Screen("station_search")
+
+    // Мапа Google зі станціями та геолокацією
+    object GoogleMap : Screen("google_map")
+
+    // Детальна інформація про станцію, приймає id станції
+    object StationDetails : Screen("station_details") {
+        fun createRoute(id: Int) = "$route/$id"
+    }
+
     // Екран розрахунку зарядки, приймає ім'я користувача
     object Charging : Screen("charging") {
         fun createRoute(userName: String) = "$route/${Uri.encode(userName)}"

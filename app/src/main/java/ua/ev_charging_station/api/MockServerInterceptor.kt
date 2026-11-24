@@ -22,7 +22,7 @@ import ua.ev_charging_station.data.StationStats
 import ua.ev_charging_station.data.TokenPayload
 import kotlin.random.Random
 
-// Заглушка сервера (mocked API) замість справжнього сервера з методички.
+// Заглушка сервера (mocked API) замість справжнього сервера.
 
 class MockServerInterceptor(private val context: Context) : Interceptor {
 
@@ -32,23 +32,28 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
     private val stations = mutableListOf(
         ChargingStation(
             1, "EV Хрещатик", "вул. Хрещатик, 22", 120.0, 14.5,
-            listOf(StationPort("DC", 120.0, true), StationPort("DC", 60.0, false), StationPort("AC", 22.0, true))
+            listOf(StationPort("DC", 120.0, true), StationPort("DC", 60.0, false), StationPort("AC", 22.0, true)),
+            50.4474, 30.5226
         ),
         ChargingStation(
             2, "EV Оболонь", "просп. Оболонський, 1", 50.0, 12.0,
-            listOf(StationPort("DC", 50.0, false), StationPort("AC", 22.0, false))
+            listOf(StationPort("DC", 50.0, false), StationPort("AC", 22.0, false)),
+            50.4985, 30.4990
         ),
         ChargingStation(
             3, "EV Позняки", "вул. Драгоманова, 31", 60.0, 11.2,
-            listOf(StationPort("DC", 60.0, true), StationPort("AC", 11.0, true), StationPort("AC", 11.0, false))
+            listOf(StationPort("DC", 60.0, true), StationPort("AC", 11.0, true), StationPort("AC", 11.0, false)),
+            50.4007, 30.6380
         ),
         ChargingStation(
             4, "EV Теремки", "просп. Глушкова, 9", 22.0, 9.8,
-            listOf(StationPort("AC", 22.0, true), StationPort("AC", 7.0, true))
+            listOf(StationPort("AC", 22.0, true), StationPort("AC", 7.0, true)),
+            50.3780, 30.4720
         ),
         ChargingStation(
             5, "EV Лівобережна", "Броварський просп., 15", 150.0, 15.9,
-            listOf(StationPort("DC", 150.0, false), StationPort("DC", 150.0, true), StationPort("AC", 22.0, false))
+            listOf(StationPort("DC", 150.0, false), StationPort("DC", 150.0, true), StationPort("AC", 22.0, false)),
+            50.4580, 30.5950
         )
     )
 
@@ -59,7 +64,6 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
     )
 
     private val tokenLifetime = 5 * 60 * 1000L // токен дійсний 5 хвилин
-
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         // без мережі відповіді немає
@@ -137,7 +141,6 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
     //у 30% випадків сервер "тимчасово недоступний" (503)
     private fun temporaryFailure(request: Request): Response? =
         if (Random.nextInt(100) < 30) respond(request, 503, Message("Сервер тимчасово недоступний")) else null
-
     private fun stats(request: Request, id: Int?): Response {
         val station = stations.find { it.id == id }
             ?: return respond(request, 404, Message("Станцію не знайдено"))
@@ -146,13 +149,15 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
         val load = if (total == 0) 0 else (total - free) * 100 / total
         return respond(request, 200, StationStats(station.id, total, free, load, 25 + station.id * 7 % 40))
     }
-
     private fun addStation(request: Request): Response {
         val body = gson.fromJson(readBody(request), ChargingStation::class.java)
         val newId = (stations.maxOfOrNull { it.id } ?: 0) + 1
         // Новій станції сервер додає порти за її потужністю
         val ports = listOf(StationPort(if (body.maxPowerKw > 22) "DC" else "AC", body.maxPowerKw, true))
-        val created = body.copy(id = newId, ports = ports)
+        // Якщо координати не передано, сервер ставить станцію в межах Києва
+        val latitude = if (body.latitude != 0.0) body.latitude else 50.40 + Random.nextDouble() * 0.10
+        val longitude = if (body.longitude != 0.0) body.longitude else 30.45 + Random.nextDouble() * 0.18
+        val created = body.copy(id = newId, ports = ports, latitude = latitude, longitude = longitude)
         stations.add(created)
         return respond(request, 200, created)
     }
@@ -161,11 +166,15 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
         val index = stations.indexOfFirst { it.id == id }
         if (index == -1) return respond(request, 404, Message("Станцію не знайдено"))
         val body = gson.fromJson(readBody(request), ChargingStation::class.java)
-        val updated = body.copy(id = stations[index].id, ports = stations[index].ports)
+        val updated = body.copy(
+            id = stations[index].id,
+            ports = stations[index].ports,
+            latitude = stations[index].latitude,
+            longitude = stations[index].longitude
+        )
         stations[index] = updated
         return respond(request, 200, updated)
     }
-
     private fun deleteStation(request: Request, id: Int?): Response {
         if (!stations.removeAll { it.id == id }) return respond(request, 404, Message("Станцію не знайдено"))
         return respond(request, 200, Message("Станцію видалено"))
@@ -176,13 +185,11 @@ class MockServerInterceptor(private val context: Context) : Interceptor {
         val capabilities = manager.getNetworkCapabilities(manager.activeNetwork ?: return false) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
-
     private fun readBody(request: Request): String {
         val buffer = Buffer()
         request.body?.writeTo(buffer)
         return buffer.readUtf8()
     }
-
     // Формування HTTP-відповіді з JSON-тілом
     private fun respond(request: Request, code: Int, body: Any): Response =
         Response.Builder()

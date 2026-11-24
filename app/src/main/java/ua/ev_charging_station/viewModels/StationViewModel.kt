@@ -41,6 +41,11 @@ class StationViewModel(
             repository.filterAndSort(list, query, onlyFree, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    // Усі станції без фільтрів
+    val allStations: StateFlow<List<ChargingStation>> =
+        repository.observeStations()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     // Агреговані показники мережі
     val summary: StateFlow<NetworkSummary> =
         repository.observeStations()

@@ -1,6 +1,7 @@
 package ua.ev_charging_station.composables
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,15 +26,21 @@ import ua.ev_charging_station.repositories.StationRepository
 import ua.ev_charging_station.screens.ChargingDetailsScreen
 import ua.ev_charging_station.screens.ChargingScreen
 import ua.ev_charging_station.screens.ErrorLogScreen
+import ua.ev_charging_station.screens.GoogleMapScreen
 import ua.ev_charging_station.screens.HistoryScreen
 import ua.ev_charging_station.screens.LoginScreen
 import ua.ev_charging_station.screens.MainMenuScreen
+import ua.ev_charging_station.screens.MonitoringScreen
+import ua.ev_charging_station.screens.StationDetailsScreen
+import ua.ev_charging_station.screens.StationSearchScreen
+import ua.ev_charging_station.screens.StationsMapScreen
 import ua.ev_charging_station.screens.RegistrationScreen
 import ua.ev_charging_station.screens.StationsScreen
 import ua.ev_charging_station.screens.UserInfoScreen
 import ua.ev_charging_station.viewModels.AuthViewModel
 import ua.ev_charging_station.viewModels.ChargingViewModel
 import ua.ev_charging_station.viewModels.HistoryViewModel
+import ua.ev_charging_station.viewModels.StationFilterViewModel
 import ua.ev_charging_station.viewModels.StationViewModel
 import ua.ev_charging_station.viewModels.UserViewModel
 // навігація
@@ -68,14 +75,12 @@ fun EvChargingApp(
     val authViewModel: AuthViewModel =
         viewModel(factory = AuthViewModel.Factory(authDataStore, retrofit.create(AuthApi::class.java), appContext))
     val role by authViewModel.role.collectAsState()
-
     //  меню оновлюється автоматично
     val userName by userViewModel.userName.collectAsState()
     val userEmail by userViewModel.userEmail.collectAsState()
     val isGuest by userViewModel.isGuest.collectAsState()
 
     NavHost(navController = navController, startDestination = Screen.MainMenu.route) {
-
         // Головне меню — показує стан користувача і кнопки переходу
         composable(Screen.MainMenu.route) {
             MainMenuScreen(navController, userName, userEmail, isGuest, role)
@@ -138,6 +143,41 @@ fun EvChargingApp(
         //мережа станцій
         composable(Screen.Stations.route) {
             StationsScreen(navController, stationViewModel, role)
+        }
+
+        // Моніторинг станції в реальному часі
+        composable(Screen.Monitoring.route) {
+            MonitoringScreen(navController)
+        }
+
+        // Список станцій разом із мапою
+        composable(Screen.StationsMap.route) {
+            StationsMapScreen(navController, stationViewModel)
+        }
+
+        // Пошук, фільтрація та сортування станцій
+        composable(Screen.StationSearch.route) {
+            LaunchedEffect(Unit) { stationViewModel.loadStations() } // оновити дані станцій
+            val filterViewModel: StationFilterViewModel =
+                viewModel(factory = StationFilterViewModel.Factory(stationRepository))
+            StationSearchScreen(navController, filterViewModel)
+        }
+
+        // Мапа Google зі станціями, геолокацією та фільтрами
+        composable(Screen.GoogleMap.route) {
+            LaunchedEffect(Unit) { stationViewModel.loadStations() }
+            val filterViewModel: StationFilterViewModel =
+                viewModel(factory = StationFilterViewModel.Factory(stationRepository))
+            GoogleMapScreen(navController, filterViewModel)
+        }
+
+        // Деталі станції з аргументом id
+        composable(
+            route = "${Screen.StationDetails.route}/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("id") ?: 0
+            StationDetailsScreen(navController, stationViewModel, id)
         }
 
         //вхід через API
