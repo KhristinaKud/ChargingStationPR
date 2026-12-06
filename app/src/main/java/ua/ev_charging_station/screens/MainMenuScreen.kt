@@ -62,6 +62,10 @@ fun MainMenuScreen(
             val openStationsMap = { navController.navigate(Screen.StationsMap.route) }
             val openStationSearch = { navController.navigate(Screen.StationSearch.route) }
             val openGoogleMap = { navController.navigate(Screen.GoogleMap.route) }
+            val openSensorMonitor = { navController.navigate(Screen.SensorMonitor.route) }
+            val openNotifications = { navController.navigate(Screen.Notifications.route) }
+            val openEnergyChart = { navController.navigate(Screen.EnergyChart.route) }
+            val openSensorVector = { navController.navigate(Screen.SensorVector.route) }
             val openErrorLog = { navController.navigate(Screen.ErrorLog.route) }
             val isAdmin = role == "ADMIN"
 
@@ -102,6 +106,20 @@ fun MainMenuScreen(
                     MenuButton("Пошук станцій", Modifier.weight(1f), openStationSearch)
                     MenuButton("Мапа станцій (GPS)", Modifier.weight(1f), openGoogleMap)
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MenuButton("Моніторинг сенсорів", Modifier.weight(1f), openSensorMonitor)
+                    MenuButton("Сповіщення станції", Modifier.weight(1f), openNotifications)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MenuButton("Графіки енергоспоживання", Modifier.weight(1f), openEnergyChart)
+                    MenuButton("Нахил і обертання станції", Modifier.weight(1f), openSensorVector)
+                }
                 // журнал помилок бачить лише ADMIN
                 if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             } else {
@@ -116,6 +134,10 @@ fun MainMenuScreen(
                 MenuButton("Станції на мапі", onClick = openStationsMap)
                 MenuButton("Пошук станцій", onClick = openStationSearch)
                 MenuButton("Мапа станцій (GPS)", onClick = openGoogleMap)
+                MenuButton("Моніторинг сенсорів", onClick = openSensorMonitor)
+                MenuButton("Сповіщення станції", onClick = openNotifications)
+                MenuButton("Графіки енергоспоживання", onClick = openEnergyChart)
+                MenuButton("Нахил і обертання станції", onClick = openSensorVector)
                 if (isAdmin) MenuButton("Журнал помилок", onClick = openErrorLog)
             }
         }

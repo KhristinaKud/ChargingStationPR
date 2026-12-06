@@ -37,6 +37,18 @@ sealed class Screen(val route: String) {
     // Мапа Google зі станціями та геолокацією
     object GoogleMap : Screen("google_map")
 
+    // Панель моніторингу сенсорів телефону
+    object SensorMonitor : Screen("sensor_monitor")
+
+    // Локальні сповіщення станції
+    object Notifications : Screen("notifications")
+
+    // Графіки енергоспоживання станції
+    object EnergyChart : Screen("energy_chart")
+
+    // Нахил і обертання станції (користувацький компонент)
+    object SensorVector : Screen("sensor_vector")
+
     // Детальна інформація про станцію, приймає id станції
     object StationDetails : Screen("station_details") {
         fun createRoute(id: Int) = "$route/$id"

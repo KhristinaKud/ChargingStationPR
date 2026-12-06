@@ -31,6 +31,10 @@ import ua.ev_charging_station.screens.HistoryScreen
 import ua.ev_charging_station.screens.LoginScreen
 import ua.ev_charging_station.screens.MainMenuScreen
 import ua.ev_charging_station.screens.MonitoringScreen
+import ua.ev_charging_station.screens.SensorVectorScreen
+import ua.ev_charging_station.screens.EnergyChartScreen
+import ua.ev_charging_station.screens.NotificationsScreen
+import ua.ev_charging_station.screens.SensorMonitorScreen
 import ua.ev_charging_station.screens.StationDetailsScreen
 import ua.ev_charging_station.screens.StationSearchScreen
 import ua.ev_charging_station.screens.StationsMapScreen
@@ -169,6 +173,26 @@ fun EvChargingApp(
             val filterViewModel: StationFilterViewModel =
                 viewModel(factory = StationFilterViewModel.Factory(stationRepository))
             GoogleMapScreen(navController, filterViewModel)
+        }
+
+        // Панель моніторингу сенсорів телефону
+        composable(Screen.SensorMonitor.route) {
+            SensorMonitorScreen(navController)
+        }
+
+        // Локальні сповіщення станції
+        composable(Screen.Notifications.route) {
+            NotificationsScreen(navController)
+        }
+
+        // Графіки енергоспоживання станції
+        composable(Screen.EnergyChart.route) {
+            EnergyChartScreen(navController)
+        }
+
+        // Нахил і обертання станції
+        composable(Screen.SensorVector.route) {
+            SensorVectorScreen(navController)
         }
 
         // Деталі станції з аргументом id
